@@ -21,7 +21,7 @@ if (existsSync(prefixedAssets)) {
 }
 
 let updated = 0;
-for (const route of ['lectures', 'model-foundations/lectures']) {
+for (const route of ['lectures', 'model-foundations/lectures', 'agent-development/lectures']) {
   const lectures = join(root, route);
   for (const entry of readdirSync(lectures, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
@@ -30,10 +30,17 @@ for (const route of ['lectures', 'model-foundations/lectures']) {
     renameSync(join(lectures, entry.name), join(directory, 'index.html'));
   }
 }
-const modelOverview = join(root, 'model-foundations.html');
-if (existsSync(modelOverview)) {
-  mkdirSync(join(root, 'model-foundations'), { recursive: true });
-  renameSync(modelOverview, join(root, 'model-foundations', 'index.html'));
+for (const section of ['model-foundations', 'agent-development']) {
+  const overview = join(root, section + '.html');
+  if (existsSync(overview)) {
+    mkdirSync(join(root, section), { recursive: true });
+    renameSync(overview, join(root, section, 'index.html'));
+  }
+}
+const downloadsPage = join(root, 'downloads.html');
+if (existsSync(downloadsPage)) {
+  mkdirSync(join(root, 'downloads'), { recursive: true });
+  renameSync(downloadsPage, join(root, 'downloads', 'index.html'));
 }
 
 function prepare(directory) {

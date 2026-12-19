@@ -117,6 +117,23 @@ export default function Home() {
               </a>
             </div>
           </section>
+          <section className="course-section" id="agent-development">
+            <div className="section-title">
+              <h2>智能体开发</h2>
+              <span>AGENT DEVELOPMENT</span>
+            </div>
+            <ModelCourseOutline agents />
+            <div className="parallel-course-action">
+              <a
+                className="button secondary"
+                href={courseUrl('/agent-development/')}
+              >
+                <BookOpen size={17} />
+                进入智能体开发
+                <ArrowRight size={16} />
+              </a>
+            </div>
+          </section>
           <section className="course-section" id="assessment">
             <div className="section-title">
               <h2>课程考核</h2>
@@ -149,8 +166,15 @@ export default function Home() {
             <div className="section-title">
               <h2>授课团队</h2>
             </div>
-            <p>授课顺序：杨学、张少锋、钟志航、夏纫秋、任麒冰。</p>
-            <p>课程负责人：钟志航。前五讲由杨学老师主讲。</p>
+            <p>
+              授课顺序：
+              <a href="https://yangxue.site/" target="_blank" rel="noopener noreferrer"><u>杨学</u></a>、
+              <a href="https://sherrylone.github.io/" target="_blank" rel="noopener noreferrer"><u>张少锋</u></a>、
+              <a href="https://zzh-tech.github.io/" target="_blank" rel="noopener noreferrer"><u>钟志航</u></a>、
+              <a href="https://renqiux0302.github.io/xiarenqiu.github.io/" target="_blank" rel="noopener noreferrer"><u>夏纫秋</u></a>、
+              <a href="https://renqibing.github.io/" target="_blank" rel="noopener noreferrer"><u>任麒冰</u></a>。
+            </p>
+            <p>课程负责人：<a href="https://zzh-tech.github.io/" target="_blank" rel="noopener noreferrer"><u>钟志航</u></a>。</p>
           </section>
           <footer className="page-footer">
             <span>AI 工程学</span>
@@ -161,6 +185,7 @@ export default function Home() {
           <p>本页内容</p>
           <a href="#lectures">模型原理</a>
           <a href="#parallel-computing">并行计算</a>
+          <a href="#agent-development">智能体开发</a>
           <a href="#assessment">课程考核</a>
           <a href="#faculty">授课团队</a>
           <div className="toc-divider" />

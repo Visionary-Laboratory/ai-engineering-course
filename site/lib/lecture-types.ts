@@ -1,6 +1,7 @@
 import { courseUrl } from '@/lib/course-url';
 
 export type SourceSlide = {
+  teaching?: string;
   page: number;
   text: string[];
   hidden: boolean;

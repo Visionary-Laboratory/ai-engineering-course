@@ -6,6 +6,10 @@ const build = join(repo, 'site/dist/client');
 for (const required of [
   'index.html',
   'model-foundations/index.html',
+  'agent-development/index.html',
+  'agent-development/lectures/01-foundations/index.html',
+  'agent-development/lectures/02-prompt-engineering/index.html',
+  'agent-development/lectures/03-multi-agent-safety/index.html',
   'parallel-computing/course-manifest.json',
 ]) {
   if (!existsSync(join(build, required)))
@@ -24,5 +28,5 @@ const parallel = JSON.parse(
   readFileSync(join(build, 'parallel-computing/course-manifest.json'), 'utf8'),
 );
 console.log(
-  `Published local static files: 6 model lectures and ${parallel.lectures.length} parallel lectures.`,
+  `Published local static files: 6 model lectures, 3 agent lectures and ${parallel.lectures.length} parallel lectures.`,
 );

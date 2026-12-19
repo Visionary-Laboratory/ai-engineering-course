@@ -13,6 +13,7 @@ import {
   SidebarProvider,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { agentLessons } from '@/lib/agent-course';
 import { lessons, parallelCourse } from '@/lib/course';
 import { romanNumeral } from '@/lib/lecture-contents';
 import { courseUrl } from '@/lib/course-url';
@@ -24,7 +25,7 @@ function Nav({ active }: { active?: string }) {
       <div className="sidebar-heading">
         课程讲义{' '}
         <span>
-          {lessons.length +
+          {lessons.length + agentLessons.length +
             parallelCourse.parts.reduce(
               (count, part) => count + part.lectures.length,
               0,
@@ -41,48 +42,7 @@ function Nav({ active }: { active?: string }) {
           <BookOpen size={17} />
           课程概览
         </a>
-        <details className="nav-module" open>
-          <summary>
-            <span className="nav-module-title">
-              模型原理 <small>MODEL FOUNDATIONS</small>
-            </span>
-            <ChevronDown className="nav-module-chevron" size={15} />
-          </summary>
-          <div className="nav-module-content">
-            {lessons.map((lesson) => (
-              <details
-                className="nav-subpart nav-model-subpart"
-                key={lesson.slug}
-                open
-              >
-                <summary
-                  className={`nav-subpart-title ${active === lesson.slug ? 'active' : ''}`}
-                >
-                  <span className="nav-subpart-number">0{lesson.number}</span>
-                  <span className="nav-subpart-name">{lesson.shortTitle}</span>
-                  <ChevronDown className="nav-subpart-chevron" size={14} />
-                </summary>
-                <div className="nav-topic-list">
-                  {lesson.topics.map((topic, topicIndex) => (
-                    <a
-                      className="nav-topic-link"
-                      href={courseUrl(
-                        `/model-foundations/lectures/${lesson.slug}#${lesson.topicAnchors[topicIndex]}`,
-                      )}
-                      key={topic}
-                      onClick={() => setOpenMobile(false)}
-                    >
-                      <span className="nav-topic-number">
-                        {romanNumeral(topicIndex + 1)}
-                      </span>
-                      <span>{topic}</span>
-                    </a>
-                  ))}
-                </div>
-              </details>
-            ))}
-          </div>
-        </details>
+        <LessonNav active={active} />
         <details className="nav-module parallel-nav-module" open>
           <summary>
             <span className="nav-module-title">
@@ -117,11 +77,15 @@ function Nav({ active }: { active?: string }) {
             ))}
           </div>
         </details>
+        <LessonNav active={active} agents />
         <a className="sidebar-resource" href={courseUrl('/#assessment')}>
           课程考核
         </a>
         <a className="sidebar-resource" href={courseUrl('/#faculty')}>
           授课团队
+        </a>
+        <a className="sidebar-resource" href={courseUrl('/downloads')}>
+          下载课件
         </a>
       </SidebarContent>
       <div className="sidebar-footer">
@@ -179,6 +143,7 @@ export function CourseShell({
             <GraduationCap size={17} />
             上海创智学院
           </span>
+          <a href={courseUrl('/downloads')}>下载课件</a>
         </nav>
       </header>
       <Nav active={active} />
@@ -191,11 +156,60 @@ export function CourseShell({
             <span>{title}</span>
           </div>
           <span className="breadcrumb-note">
-            模型原理 · 系统优化 · 智能体开发
+            模型原理 · 并行计算 · 系统优化 · 智能体开发
           </span>
         </div>
         {children}
       </div>
     </SidebarProvider>
+  );
+}
+function LessonNav({active, agents = false}: {active?: string; agents?: boolean}) {
+  const { setOpenMobile } = useSidebar();
+  const moduleLessons = agents ? agentLessons : lessons;
+  const base = agents ? '/agent-development' : '/model-foundations';
+  return (
+        <details className="nav-module" open>
+          <summary>
+            <span className="nav-module-title">
+              {agents ? '智能体开发' : '模型原理'} <small>{agents ? 'AGENT DEVELOPMENT' : 'MODEL FOUNDATIONS'}</small>
+            </span>
+            <ChevronDown className="nav-module-chevron" size={15} />
+          </summary>
+          <div className="nav-module-content">
+            {moduleLessons.map((lesson) => (
+              <details
+                className="nav-subpart nav-model-subpart"
+                key={lesson.slug}
+                open
+              >
+                <summary
+                  className={`nav-subpart-title ${active === lesson.slug ? 'active' : ''}`}
+                >
+                  <span className="nav-subpart-number">0{lesson.number}</span>
+                  <span className="nav-subpart-name">{lesson.shortTitle}</span>
+                  <ChevronDown className="nav-subpart-chevron" size={14} />
+                </summary>
+                <div className="nav-topic-list">
+                  {lesson.topics.map((topic, topicIndex) => (
+                    <a
+                      className="nav-topic-link"
+                      href={courseUrl(
+                        `${base}/lectures/${lesson.slug}#${lesson.topicAnchors[topicIndex]}`,
+                      )}
+                      key={topic}
+                      onClick={() => setOpenMobile(false)}
+                    >
+                      <span className="nav-topic-number">
+                        {romanNumeral(topicIndex + 1)}
+                      </span>
+                      <span>{topic}</span>
+                    </a>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        </details>
   );
 }

@@ -1,12 +1,15 @@
+import { agentLessons } from '@/lib/agent-course';
 import { ArrowRight, BookOpen, MonitorPlay } from 'lucide-react';
 import { lessons } from '@/lib/course';
 import { courseUrl } from '@/lib/course-url';
 
-export function ModelCourseOutline() {
+export function ModelCourseOutline({ agents = false }: { agents?: boolean }) {
+  const moduleLessons = agents ? agentLessons : lessons;
+  const base = agents ? '/agent-development' : '/model-foundations';
   return (
     <div className="lecture-list">
-      {lessons.map((lesson) => {
-        const href = `/model-foundations/lectures/${lesson.slug}`;
+      {moduleLessons.map((lesson) => {
+        const href = `${base}/lectures/${lesson.slug}`;
         return (
           <article key={lesson.slug}>
             <span className="lecture-list-number">0{lesson.number}</span>

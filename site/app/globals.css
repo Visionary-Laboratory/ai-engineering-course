@@ -800,6 +800,18 @@ a:focus-visible {
   color: #859a8c;
   font-size: 12px;
 }
+.downloads-layout { padding-top: 44px; }
+.compact-intro { padding-bottom: 8px; }
+.download-list { border-top: 1px solid var(--border); }
+.download-list article { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.download-number { color: #749889; font: 500 20px var(--mono); }
+.download-list h3 { margin: 0; color: #456251; font-size: 17px; font-weight: 600; }
+.download-list p { margin: 3px 0 0; color: #7b8c82; font-size: 12px; }
+.small-button { min-height: 34px; padding: 5px 12px; }
+@media (max-width: 700px) {
+  .download-list article { grid-template-columns: 34px 1fr; }
+  .download-list article > a { grid-column: 2; justify-self: start; }
+}
 .parallel-course-outline {
   margin-top: 24px;
   border-top: 1px solid var(--border);
@@ -2644,6 +2656,47 @@ kbd {
   display: flex;
   gap: 5px;
   align-items: center;
+}
+.agent-film {
+  display: block;
+  width: 100%;
+  max-height: clamp(200px, 100dvh - 475px, 510px);
+  object-fit: contain;
+}
+.ai-lecture .source-image-button img[src*="/agent-development/images/"],
+.ai-lecture .source-grid img[src*="/agent-development/images/"],
+.source-lightbox img[src*="/agent-development/images/"] {
+  object-fit: contain;
+  background: white;
+}
+.ai-lecture .source-image-button img[src*="/agent-development/images/"] {
+  height: auto;
+  max-height: 520px;
+}
+.agent-step {
+  text-align: left;
+  padding: 10px 0;
+}
+.agent-step .lecture-markdown,
+.agent-step .lecture-markdown p {
+  margin: 0;
+  color: #253f35;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.agent-classroom .classroom-heading { margin-bottom: 0; }
+.agent-classroom .agent-step { padding: 6px 0 14px; }
+.agent-classroom .agent-step p { font-size: 18px; }
+.ai-lecture .agent-classroom .classroom-image img {
+  max-height: clamp(200px, 100dvh - 475px, 510px);
+  object-fit: contain;
+}
+.ai-lecture.is-focused .agent-classroom .classroom-image img {
+  max-height: clamp(200px, 100dvh - 320px, 680px);
+}
+@media (max-width: 700px) {
+  .agent-classroom .agent-step p { font-size: 16px; }
 }
 .classroom-explanation {
   border: 1px solid var(--border);

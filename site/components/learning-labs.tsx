@@ -378,8 +378,67 @@ function Masking() {
     </>
   );
 }
+function QueryLab() {
+  const [matches,setMatches]=useState(2);
+  const [confirmed,setConfirmed]=useState(false);
+  return <>
+    <p>查询明天下午上海到北京的航班</p>
+    <div className="lab-choice">
+      {[0,1,2].map(n=><button key={n} aria-pressed={matches===n} className={matches===n?'active':''}
+        onClick={()=>{setMatches(n);setConfirmed(false)}}>{n} 条记录</button>)}
+    </div>
+    <p aria-live="polite">{matches===0?'未查到航班。是否调整出发时间？':matches===1?'查到 MU513，票价 630 元。等待乘客确认。':confirmed?'乘客选择了 MU513，下一步向订票系统提交预订。':'有两班可选，MU513 票价 630 元，另一班 720 元。请乘客选择。'}</p>
+    {matches===2 && <div className="lab-choice"><button onClick={()=>setConfirmed(!confirmed)}>{confirmed?'重新查询':'选择 MU513'}</button></div>}
+    <p className="lab-footnote">模拟订票。智能体只根据工具返回的信息回答。</p>
+  </>;
+}
+function SamplingLab(){
+  const [temp,T]=useState(1),[k,K]=useState(2),[p,P]=useState(85);
+  const weights=[.50,.25,.15,.06,.04].map(x=>Math.pow(x,1/temp));
+  const sum=weights.reduce((a,b)=>a+b,0);
+  const dist=weights.map(x=>x/sum);
+  const mass=(n:number)=>dist.slice(0,n).reduce((a,b)=>a+b,0);
+  const count=dist.findIndex((_,i)=>mass(i+1)+1e-10>=p/100)+1;
+  const pct=(x:number)=>(x*100).toFixed(1)+'%';
+  return <>
+    <Range label="温度 T" min={0.2} max={2} step={0.1} value={temp} onChange={T}/>
+    <Range label="Top-K" min={1} max={5} value={k} onChange={K}/>
+    <Range label="Top-p（%）" min={5} max={100} value={p} onChange={P}/>
+    <div style={{display:'grid',gridTemplateColumns:'auto 1fr 1fr 1fr',gap:8,fontVariantNumeric:'tabular-nums',fontSize:14}}>
+      <span>词元</span><span>温度调整</span><span>Top-K</span><span>Top-p</span>
+      {dist.map((x,i)=><div key={i} style={{display:'contents'}}>
+        <strong>{'ABCDE'[i]}</strong>
+        {[5,k,count].map((n,j)=><span key={j} style={{position:'relative',paddingBottom:6}}>
+          {i<n?pct(x/mass(n)):'排除'}
+          {i<n&&<span style={{position:'absolute',left:0,bottom:0,height:4,width:pct(x/mass(n)),background:['#637a70','#23668e','#207256'][j]}}/>}
+        </span>)}
+      </div>)}
+    </div>
+    <p className="lab-footnote" aria-live="polite">两种策略各自筛选。Top-K 保留 {k} 项，覆盖 {pct(mass(k))}。Top-p 保留 {count} 项，覆盖 {pct(mass(count))}。表中是各自归一化后的概率。</p>
+  </>;
+}
+function SchedulingLab(){
+  const [delay,setDelay]=useState(2),[dependent,setDependent]=useState(false);
+  const elapsed=(dependent?14:8)+delay;
+  return <>
+    <p>检索用时 8 分钟，分析用时 6 分钟。两个执行者协作时还需交接结果。</p>
+    <div className="lab-choice">{['任务独立','分析依赖检索'].map((s,i)=>
+      <button key={s} aria-pressed={dependent===!!i} className={dependent===!!i?'active':''} onClick={()=>setDependent(!!i)}>{s}</button>)}</div>
+    <Range label="额外交接时间（分钟）" value={delay} onChange={setDelay} min={0} max={10}/>
+    {['单人串行','检索','分析','交接'].map((s,i)=>
+      <div key={s} style={{display:'grid',gridTemplateColumns:'5em 1fr',alignItems:'center',fontSize:14,marginBottom:6}}>
+        {s}<div style={{background:'#eff4f2'}}><div style={{height:12,background:['#748881','#175e4d','#286291','#a85c20'][i],
+        marginLeft:[0,0,dependent?8:0,dependent?14:8][i]/24*100+'%',width:[14,8,6,delay][i]/24*100+'%'}}/></div>
+      </div>)}
+    <p aria-live="polite">串行耗时 14 分钟，协作耗时 {elapsed} 分钟。{elapsed===14?'两者耗时相同。':elapsed<14?'协作节省 '+(14-elapsed)+' 分钟。':'协作多用 '+(elapsed-14)+' 分钟。'}</p>
+    <p className="lab-footnote">理想化计算只考虑任务依赖和交接时间。下方实验数据来自另一组合成负载。</p>
+  </>;
+}
 export function LearningLab({ kind }: { kind: string }) {
   const contents: Record<string, React.ReactNode> = {
+    'agent-query': <QueryLab />,
+    'agent-sampling': <SamplingLab />,
+    'agent-scheduling': <SchedulingLab />,
     activation: <Activation />,
     convolution: <Convolution />,
     recurrence: <Recurrence />,

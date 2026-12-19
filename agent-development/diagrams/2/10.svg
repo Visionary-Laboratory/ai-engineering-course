@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 417" width="960" height="417" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<title>保留两条前缀后再比较</title><desc>在相同长度下比较联合概率，第二条路径胜出。</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#618476"/></marker></defs>
+<rect width="960" height="417" fill="white"/>
+<rect x="28" y="68" width="904" height="145" rx="5" fill="#edf5f1"/><rect x="28" y="68" width="6" height="145" rx="5" fill="#17664e"/><text x="59" y="148.5" text-anchor="start" fill="#17664e" font-weight="650" font-size="23">路径 A</text><text x="289" y="148.5" text-anchor="start" fill="#203d35" font-weight="450" font-size="22">0.60 × 0.50</text><text x="589" y="148.5" text-anchor="start" fill="#203d35" font-weight="450" font-size="22">0.30</text><rect x="28" y="219" width="904" height="145" rx="5" fill="#f6f9f7"/><rect x="28" y="219" width="6" height="145" rx="5" fill="#235e8a"/><text x="59" y="299.5" text-anchor="start" fill="#235e8a" font-weight="650" font-size="23">路径 B</text><text x="289" y="299.5" text-anchor="start" fill="#203d35" font-weight="450" font-size="22">0.40 × 0.90</text><text x="589" y="299.5" text-anchor="start" fill="#203d35" font-weight="450" font-size="22">0.36</text>
+</svg>

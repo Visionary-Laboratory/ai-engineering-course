@@ -166,4 +166,4 @@ export const parallelCourse = {
   ],
 } as const;
 
-export type Lesson = (typeof lessons)[number];
+export type Lesson = (typeof lessons)[number] | (typeof import('./agent-course').agentLessons)[number];

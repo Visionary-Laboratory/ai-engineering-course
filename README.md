@@ -8,12 +8,15 @@
 
 - **模型原理**：人工神经网络基础、CNN 与图像识别、RNN 与 LSTM、Transformer 模型、自监督学习、生成模型。
 - **并行计算**：01 理解并行计算（并行基础与性能模型、并行硬件与执行模型）；02 走进 CUDA 编程（CUDA编程入门（上）、CUDA编程入门（下））；03 GPU 与 AI 实践（FlashAttention、3D Gaussian Splatting）。
+- **智能体开发**：智能体基础与发展脉络、生成式大语言模型与提示工程、多智能体与安全。三讲共 25 个小节、108 个演示步骤，入口为 `agent-development/`。
 
-共 12 讲。模型原理和并行计算共用 AI 工程学课程框架；章节使用 `01`、`02`、`03` 编号，小节使用罗马数字。生成模型包含 Part I 与 Part II，提供 43 个阅读主题和 114 个演示步骤。
+共 15 讲。三个章节共用 AI 工程学课程框架；章节使用 `01`、`02`、`03` 编号，小节使用罗马数字。生成模型包含 Part I 与 Part II，提供 43 个阅读主题和 114 个演示步骤。
 
 模型原理的页面、图解、媒体和原版课件统一位于 `model-foundations/`，六讲入口为 `model-foundations/lectures/`。并行计算的六讲内容与资源位于 `parallel-computing/`，在主课程内通过 `lectures/parallel-*` 阅读。
 
 源码中的模型正文位于 `site/content/model-foundations/`，资源位于 `site/public/model-foundations/`；并行计算资源位于 `site/public/parallel-computing/`。
+
+智能体开发的分节讲义位于 `site/lib/agent-content.ts`，内部来源索引保存在 `site/content/agent-development/`。编辑 `site/scripts/agent-catalog.mjs` 后运行 `node site/scripts/agent-figures.mjs`，生成图解与来源映射。原图按 `illustrations.json` 里的页序与裁切区域插入。将两份 PPTX 按原顺序导出 PDF 后，从项目根目录运行 `swift site/scripts/extract-agent-illustrations.swift 第一讲.pdf 第二讲.pdf 第三讲.pdf` 可重新生成图片。
 
 ## 源码与本地开发
 

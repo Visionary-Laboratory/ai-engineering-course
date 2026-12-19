@@ -35,15 +35,20 @@ import {
 import { LectureMarkdown } from '@/components/lecture-markdown';
 import { LearningLab } from '@/components/learning-labs';
 import { LectureContents } from '@/components/lecture-contents';
+import { agentLessons } from '@/lib/agent-course';
 import { lessons, type Lesson } from '@/lib/course';
 import { lectureContents } from '@/lib/lecture-contents';
 import { courseUrl } from '@/lib/course-url';
 import {
-  slideImage,
+  slideImage as modelImage,
   type LectureContent,
   type SourceSlide,
   type Topic,
 } from '@/lib/lecture-types';
+
+function slideImage(lesson: Lesson, slide: SourceSlide) {
+  return 'module' in lesson ? courseUrl(slide.figure.url) : modelImage(lesson.number, slide.page);
+}
 
 type Mode = 'read' | 'slides';
 function LessonMedia({ slide }: { slide: SourceSlide }) {
@@ -89,6 +94,14 @@ function LessonMedia({ slide }: { slide: SourceSlide }) {
     </div>
   );
 }
+function StepTeaching({ slide }: { slide: SourceSlide }) {
+  if (!slide.teaching) return null;
+  return (
+    <div className="agent-step" aria-live="polite">
+      <LectureMarkdown text={slide.teaching} />
+    </div>
+  );
+}
 function LessonFigure({
   lesson,
   topic,
@@ -126,7 +139,7 @@ function LessonFigure({
         aria-label={`放大图解：${slide.figure.title}`}
       >
         <img
-          src={slideImage(lesson.number, slide.page)}
+          src={slideImage(lesson, slide)}
           alt={`${slide.figure.title}。${slide.figure.caption}`}
           loading="lazy"
           width="960"
@@ -140,6 +153,7 @@ function LessonFigure({
       {slide.figure.note && (
         <figcaption className="diagram-note">{slide.figure.note}</figcaption>
       )}
+      <StepTeaching slide={slide} />
       {slides.length > 1 && (
         <div className="figure-nav">
           <span>分步理解</span>
@@ -352,7 +366,7 @@ export function LectureView({
       const next = visibleSlides[index + 1];
       if (next) {
         const img = new window.Image();
-        img.src = slideImage(lesson.number, next.page);
+        img.src = slideImage(lesson, next);
       }
     }
   }, [page, mode, includeHidden]);
@@ -360,13 +374,16 @@ export function LectureView({
     const t = topicFor(s.page);
     return (
       !query.trim() ||
-      `${s.page} ${t.title} ${t.chapter} ${s.figure.title} ${s.figure.caption} ${s.text.join(' ')}`
+      `${s.page} ${t.title} ${t.chapter} ${s.figure.title} ${s.figure.caption} ${'module' in lesson && s.page === t.start ? t.body : ''} ${s.text.join(' ')}`
         .toLowerCase()
         .includes(query.trim().toLowerCase())
     );
   });
-  const previous = lessons.find((l) => l.number === lesson.number - 1),
-    next = lessons.find((l) => l.number === lesson.number + 1);
+  const agents = 'module' in lesson;
+  const base = agents ? '/agent-development' : '/model-foundations';
+  const moduleLessons = agents ? agentLessons : lessons;
+  const previous = moduleLessons.find((l) => l.number === lesson.number - 1),
+    next = moduleLessons.find((l) => l.number === lesson.number + 1);
   async function copyLink() {
     try {
       const url = new URL(window.location.href);
@@ -396,7 +413,7 @@ export function LectureView({
         <div className="lecture-location">
           <span>LECTURE 0{lesson.number}</span>
           <span>
-            杨学 · {content.topics.filter((t) => t.kind === 'lesson').length}{' '}
+            {agents ? '智能体开发' : '杨学'} · {content.topics.filter((t) => t.kind === 'lesson').length}{' '}
             个小节
           </span>
         </div>
@@ -439,13 +456,13 @@ export function LectureView({
             <header className="lecture-title">
               <div className="eyebrow">
                 <span className="green-rule" />
-                模型原理 · 第 {lesson.number} 讲
+                {agents ? '智能体开发' : '模型原理'} · 第 {lesson.number} 讲
               </div>
               <h1>{lesson.title}</h1>
               <p className="lecture-en">{lesson.english}</p>
               <p>{lesson.summary}</p>
               <div className="article-metadata">
-                <span>授课：杨学</span>
+                {agents ? <a href={courseUrl(base + '/')}>智能体开发</a> : <span>授课：杨学</span>}
                 <span>·</span>
                 <span>
                   {content.topics.filter((t) => t.kind === 'lesson').length}{' '}
@@ -460,9 +477,9 @@ export function LectureView({
             <div className="chapter-roadmap">
               {content.chapters.map((c, i) => (
                 <a
-                  href={`#topic-${c.start}`}
+                  href={`#${topicFor(c.start).id}`}
                   key={c.start}
-                  onClick={() => setActiveTopic(`topic-${c.start}`)}
+                  onClick={() => setActiveTopic(topicFor(c.start).id)}
                 >
                   <span>0{i + 1}</span>
                   <strong>{c.title}</strong>
@@ -500,7 +517,7 @@ export function LectureView({
             ))}
             <nav className="lecture-pagination" aria-label="前后讲导航">
               {previous ? (
-                <a href={courseUrl(`/model-foundations/lectures/${previous.slug}`)}>
+                <a href={courseUrl(`${base}/lectures/${previous.slug}`)}>
                   <span>
                     <ArrowLeft size={15} />
                     上一讲
@@ -517,7 +534,7 @@ export function LectureView({
                 </a>
               )}
               {next && (
-                <a href={courseUrl(`/model-foundations/lectures/${next.slug}`)}>
+                <a href={courseUrl(`${base}/lectures/${next.slug}`)}>
                   <span>
                     下一讲
                     <ArrowRight size={15} />
@@ -538,7 +555,7 @@ export function LectureView({
           />
         </div>
       ) : (
-        <div className="classroom">
+        <div className={agents ? 'classroom agent-classroom' : 'classroom'}>
           <div className="classroom-heading">
             <div>
               <span>
@@ -546,13 +563,17 @@ export function LectureView({
                 {slide.hidden && <em>拓展内容</em>}
               </span>
               <h1>{slide.figure.title}</h1>
-              <p className="classroom-caption">{slide.figure.caption}</p>
+              {!agents && <p className="classroom-caption">{slide.figure.caption}</p>}
             </div>
             <span className="source-page-number">
               {String(page).padStart(2, '0')}
               <small> / {lesson.pages}</small>
             </span>
           </div>
+          <StepTeaching slide={slide} />
+          {agents && slide.media[0]?.type === 'video' ? (
+            <video className="agent-film" src={courseUrl(slide.media[0].url)} controls playsInline preload="metadata" aria-label={slide.figure.title} />
+          ) : (
           <div
             className="classroom-image"
             onTouchStart={(e) => {
@@ -571,7 +592,7 @@ export function LectureView({
               aria-label={`放大图解：${slide.figure.title}`}
             >
               <img
-                src={slideImage(lesson.number, page)}
+                src={slideImage(lesson, slide)}
                 alt={`${slide.figure.title}。${slide.figure.caption}`}
                 width="960"
                 height="417"
@@ -579,6 +600,7 @@ export function LectureView({
               />
             </button>
           </div>
+          )}
           {slide.figure.note && (
             <p className="diagram-note">{slide.figure.note}</p>
           )}
@@ -603,7 +625,7 @@ export function LectureView({
               >
                 <ZoomIn size={18} />
               </button>
-              <label className="hidden-toggle">
+              {lesson.hidden > 0 && <label className="hidden-toggle">
                 <Checkbox
                   checked={includeHidden}
                   onCheckedChange={(hidden) => {
@@ -620,7 +642,7 @@ export function LectureView({
                 />
                 包含拓展内容
                 {lesson.hidden > 0 && <span>（{lesson.hidden}）</span>}
-              </label>
+              </label>}
             </div>
             <Pagination className="page-turner" aria-label="图解导航">
               <button
@@ -656,7 +678,8 @@ export function LectureView({
               {copied ? '已复制链接' : '复制当前位置'}
             </button>
           </p>
-          <LessonMedia key={`media-${page}`} slide={slide} />
+          {!agents && <LessonMedia key={`media-${page}`} slide={slide} />}
+          {!agents && (
           <details className="classroom-explanation">
             <summary>
               本节讲解
@@ -665,13 +688,14 @@ export function LectureView({
             <LectureMarkdown text={topic.body} />
             {topic.lab && <LearningLab kind={topic.lab} />}
           </details>
+          )}
           {index === visibleSlides.length - 1 && (
             <div className="lecture-finish">
               <p>第 {lesson.number} 讲已结束</p>
               {next ? (
                 <a
                   className="button primary"
-                  href={courseUrl(`/model-foundations/lectures/${next.slug}?mode=slides`)}
+                  href={courseUrl(`${base}/lectures/${next.slug}?mode=slides`)}
                 >
                   进入第 {next.number} 讲<ArrowRight size={16} />
                 </a>
@@ -696,7 +720,7 @@ export function LectureView({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="例如：反向传播 / attention / 93"
+              placeholder={agents ? '搜索知识点或图解' : '例如：反向传播 / attention / 93'}
               aria-label="搜索本讲内容"
             />
           </label>
@@ -722,7 +746,7 @@ export function LectureView({
                   loading="lazy"
                   width="384"
                   height="167"
-                  src={slideImage(lesson.number, s.page)}
+                  src={slideImage(lesson, s)}
                   alt=""
                 />
                 <span>
@@ -755,8 +779,8 @@ export function LectureView({
           {zoom !== null && (
             <div className="lightbox-scroll">
               <img
-                src={slideImage(lesson.number, zoom)}
-                alt={`第 ${zoom} 页图解：${content.slides[zoom - 1].figure.title}`}
+                src={slideImage(lesson, content.slides[zoom - 1])}
+                alt={content.slides[zoom - 1].figure.title}
                 width="960"
                 height="417"
               />
