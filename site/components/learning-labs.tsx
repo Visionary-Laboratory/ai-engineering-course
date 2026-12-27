@@ -1,4 +1,5 @@
 'use client';
+import { EventsLab, RetrievalLab, SearchLab, ToolsLab } from './agent-labs';
 import { useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { ArrowRight, RotateCcw } from 'lucide-react';
@@ -439,6 +440,10 @@ export function LearningLab({ kind }: { kind: string }) {
     'agent-query': <QueryLab />,
     'agent-sampling': <SamplingLab />,
     'agent-scheduling': <SchedulingLab />,
+    'agent-retrieval': <RetrievalLab />,
+    'agent-tools': <ToolsLab />,
+    'agent-search': <SearchLab />,
+    'agent-events': <EventsLab />,
     activation: <Activation />,
     convolution: <Convolution />,
     recurrence: <Recurrence />,

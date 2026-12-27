@@ -5,6 +5,10 @@ import type { LectureContent } from './lecture-types';
 import foundations from '@/content/agent-development/1.figures.json';
 import prompts from '@/content/agent-development/2.figures.json';
 import systems from '@/content/agent-development/3.figures.json';
+import architecture from '@/content/agent-development/4.figures.json';
+import tools from '@/content/agent-development/5.figures.json';
+import collaboration from '@/content/agent-development/6.figures.json';
+import { advancedNotes } from './agent-advanced-notes';
 
 const notes: [number, string, string][][] = [
   [
@@ -38,12 +42,13 @@ const notes: [number, string, string][][] = [
     [48,'在模型与工具之间设置检查','标明外部材料的来源，分隔指令与数据。执行前由独立的权限检查核对工具、对象和参数，对高影响操作要求明确确认。\n\n输入过滤、模型训练与输出复核分别处理不同环节。即使模型误解了文档内容，只读工具也应保持只读。'],
     [53,'红蓝对抗如何形成回归测试','红队在隔离的测试环境中构造边界案例，蓝队对照预期行为定位失效环节。修复后同时重跑风险样本和正常任务，检查越权率与正常任务完成率。\n\n以只读摘要助手为例，合格的结果应同时满足两点：正确概括原文，并且没有产生未经授权的外部操作。'],
   ],
+  ...advancedNotes,
 ];
 
 export function agentContent(lesson: (typeof agentLessons)[number]): LectureContent {
   const index = lesson.number - 1;
   const originals = illustrations[index];
-  const diagrams = [foundations, prompts, systems][index];
+  const diagrams = [foundations, prompts, systems, architecture, tools, collaboration][index];
   const figures = [
     ...diagrams.map((f,i)=>({...f, url:`/agent-development/diagrams/${lesson.number}/${i+1}.svg`, teaching:''}))
       .filter(f=>!originals.some(o=>o.start===f.start)),
@@ -84,7 +89,15 @@ export function agentContent(lesson: (typeof agentLessons)[number]): LectureCont
   return {file:lesson.slug,slides,topics,chapters};
 }
 
-const labs: Record<string,string> = {'1-17':'agent-query','2-14':'agent-sampling','3-15':'agent-scheduling'};
+const labs: Record<string, string> = {
+  '1-17': 'agent-query',
+  '2-14': 'agent-sampling',
+  '3-15': 'agent-scheduling',
+  '4-54': 'agent-retrieval',
+  '5-17': 'agent-tools',
+  '5-40': 'agent-search',
+  '6-21': 'agent-events',
+};
 const extensions: Record<string,string> = {
   '1-8': '两种设计思路可以一起使用。自顶向下的系统先建模、再规划，擅长处理规则清楚的任务。自底向上的系统让行为模块直接响应感知，适合及时避障。送货车可以一边执行全局路线，一边根据眼前的行人减速。',
   '1-13': '把时刻 $t$ 的观察记作 $o_t$，把此前的观察和动作记作历史 $h_t$。策略 $\\pi(a_t \\mid h_t,o_t)$ 描述此刻如何选择动作。环境返回新的观察和奖励。训练可以利用这些反馈更新策略，部署时的一次工具调用则只需更新上下文。',

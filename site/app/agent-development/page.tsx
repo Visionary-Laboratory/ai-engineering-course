@@ -1,5 +1,6 @@
 import { CourseShell } from '@/components/course-shell';
 import { ModelCourseOutline } from '@/components/model-course-outline';
+import { agentLessons } from '@/lib/agent-course';
 
 export const metadata = { title: '智能体开发' };
 
@@ -16,13 +17,13 @@ export default function AgentDevelopmentPage() {
             <h1>智能体开发</h1>
             <p className="english-title">Agent Development</p>
             <p className="intro-copy">
-              从单个智能体的感知与行动出发，学习如何设计提示、组织多智能体协作，并控制工具调用的风险。
+              从感知与行动出发，学习提示工程、多智能体协作与安全。通过评估和调试，逐步为智能体加入记忆、工具、规划与自主调度能力。
             </p>
           </section>
           <section className="course-section" id="lectures">
             <div className="section-title">
               <h2>课程讲义</h2>
-              <span>3 LECTURES</span>
+              <span>{agentLessons.length} LECTURES</span>
             </div>
             <ModelCourseOutline agents />
           </section>

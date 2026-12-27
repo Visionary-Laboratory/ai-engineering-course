@@ -1,7 +1,8 @@
 import { sites } from '@openai/sites-vite-plugin';
 import tailwindcss from '@tailwindcss/postcss';
 import vinext from 'vinext';
-import { defineConfig } from 'vite';
+import { realpathSync } from 'node:fs';
+import { defineConfig, searchForWorkspaceRoot } from 'vite';
 import hostingConfig from './.openai/hosting.json';
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
@@ -48,9 +49,16 @@ export default defineConfig(async () => {
     // Markdown is imported as text; classify direct HMR requests as assets too.
     assetsInclude: ['**/content/lectures/*.md'],
     css: { postcss: { plugins: [tailwindcss()] } },
-    server: isCodexSeatbeltSandbox
-      ? {
-          watch: {
+    server: {
+      // A linked node_modules may place KaTeX fonts outside Vite’s workspace.
+      fs: {
+        allow: [
+          searchForWorkspaceRoot(process.cwd()),
+          realpathSync('node_modules/katex/dist/fonts'),
+        ],
+      },
+      watch: isCodexSeatbeltSandbox
+        ? {
             useFsEvents: false,
             usePolling: true,
             ignored: [
@@ -59,9 +67,9 @@ export default defineConfig(async () => {
               '**/.wrangler/**',
               '**/dist/**',
             ],
-          },
-        }
-      : undefined,
+          }
+        : undefined,
+    },
     plugins: [
       vinext(),
       sites(),

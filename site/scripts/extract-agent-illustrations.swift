@@ -1,14 +1,19 @@
 import PDFKit
 import AppKit
 
-// Run from site/ with the first PDF and PDF exports of the two decks, in order.
+// Pass PDFs for lectures 1–3 in order, or use --advanced for the bundled PDFs 4–6.
 struct Region: Decodable { let start: Int; let crop: [CGFloat] }
 let root = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent()
 let lists = try JSONDecoder().decode([[Region]].self, from: Data(contentsOf:root.appendingPathComponent("content/agent-development/illustrations.json")))
-precondition(CommandLine.arguments.count == 4)
-for (idx,path) in CommandLine.arguments.dropFirst().enumerated() {
+let advanced = CommandLine.arguments.dropFirst() == ["--advanced"]
+let paths = advanced
+  ? (4...6).map { root.appendingPathComponent("public/courseware/agent-development/lecture\($0).pdf").path }
+  : Array(CommandLine.arguments.dropFirst())
+precondition(paths.count == 3)
+for (offset,path) in paths.enumerated() {
+ let idx = advanced ? offset + 3 : offset
  let pdf=PDFDocument(url:URL(fileURLWithPath:path))!
- precondition(pdf.pageCount == [58,37,57][idx])
+ precondition(pdf.pageCount == [58,37,57,63,50,32][idx])
  let dir=root.appendingPathComponent("public/agent-development/images/\(idx+1)")
  try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
  for entry in lists[idx] {

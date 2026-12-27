@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react';
 import { CourseShell } from '@/components/course-shell';
+import { agentLessons } from '@/lib/agent-course';
 import { courseUrl } from '@/lib/course-url';
 
 const groups = [
@@ -21,11 +22,7 @@ const groups = [
     title: '智能体开发',
     english: 'AGENT DEVELOPMENT',
     path: '/courseware/agent-development/',
-    files: [
-      ['智能体基础与发展脉络', 'lecture1-2.pdf'],
-      ['生成式大语言模型与提示工程', 'lecture2.pptx'],
-      ['多智能体与安全', 'lecture3多智能体和安全.pptx'],
-    ],
+    files: agentLessons.map(({ title, courseware }) => [title, courseware]),
   },
   {
     title: '并行计算',

@@ -167,6 +167,7 @@ function LessonFigure({
               <ChevronLeft size={17} />
             </button>
             <Select
+              id={`figure-select-${topic.id}`}
               value={index}
               onValueChange={(v) => {
                 if (v !== null) setIndex(Number(v));
@@ -331,7 +332,7 @@ export function LectureView({
       const target = event.target as HTMLElement;
       if (
         target.closest(
-          'input,textarea,select,[role="slider"],[role="tab"],[contenteditable="true"]',
+          'input,textarea,select,summary,[role="slider"],[role="tab"],[contenteditable="true"]',
         )
       )
         return;
@@ -420,11 +421,11 @@ export function LectureView({
         <div className="lecture-tools">
           <Tabs value={mode} onValueChange={(v) => switchMode(v as Mode)}>
             <TabsList className="mode-tabs" aria-label="讲义显示方式">
-              <TabsTrigger value="read">
+              <TabsTrigger id="lecture-read" value="read">
                 <BookOpen size={16} />
                 阅读
               </TabsTrigger>
-              <TabsTrigger value="slides">
+              <TabsTrigger id="lecture-slides" value="slides">
                 <MonitorPlay size={16} />
                 演示
               </TabsTrigger>
@@ -679,15 +680,15 @@ export function LectureView({
             </button>
           </p>
           {!agents && <LessonMedia key={`media-${page}`} slide={slide} />}
-          {!agents && (
-          <details className="classroom-explanation">
-            <summary>
-              本节讲解
-              <span>{topic.title}</span>
-            </summary>
-            <LectureMarkdown text={topic.body} />
-            {topic.lab && <LearningLab kind={topic.lab} />}
-          </details>
+          {(!agents || topic.lab) && (
+            <details className="classroom-explanation" key={topic.id}>
+              <summary>
+                {agents ? '互动实验' : '本节讲解'}
+                <span>{topic.title}</span>
+              </summary>
+              {!agents && <LectureMarkdown text={topic.body} />}
+              {topic.lab && <LearningLab kind={topic.lab} />}
+            </details>
           )}
           {index === visibleSlides.length - 1 && (
             <div className="lecture-finish">
